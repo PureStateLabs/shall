@@ -1,0 +1,27 @@
+name: CI
+on: [push, pull_request, workflow_dispatch]
+
+jobs:
+  build-and-test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: alire-project/setup-alire@v6.1.0
+      - run: alr -n build
+        env:
+          SHALL_MODE: development
+      - run: alr -n exec -- gprbuild -P embedded/embedded.gpr
+      - run: cd tests && alr -n build && ./bin/test_shall
+      - run: cd examples && alr -n build && ./bin/demo
+      - run: cd examples && alr -n exec -- gprbuild -c -u -P examples.gpr four_rules.adb
+
+  prove:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: alire-project/setup-alire@v6.1.0
+      - run: alr -n with gnatprove
+      - run: alr -n exec -- gnatprove -P proofs/proofs.gpr -U --level=2 -j0 --checks-as-errors=on
