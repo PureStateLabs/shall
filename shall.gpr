@@ -1,0 +1,36 @@
+project Shall is
+
+   type Any_Library_Type is ("static", "relocatable", "static-pic");
+   Library_Type : Any_Library_Type :=
+     external ("SHALL_LIBRARY_TYPE", external ("LIBRARY_TYPE", "static"));
+
+   for Library_Name use "shall";
+   for Library_Kind use Library_Type;
+   for Library_Dir use "lib/" & Library_Type;
+   for Object_Dir use "obj/" & Library_Type;
+   for Create_Missing_Dirs use "True";
+   for Source_Dirs use ("src");
+
+   type Any_Mode is ("release", "development");
+   Mode : Any_Mode := external ("SHALL_MODE", "release");
+   --  "development" adds warnings, style checks and run-time contract checks.
+
+   Extra := ();
+   case Mode is
+      when "release" =>
+         null;
+
+      when "development" =>
+         Extra := ("-gnatwa", "-gnatyaAbcefhiklM79nprStux", "-gnatVa", "-gnata");
+   end case;
+
+   package Compiler is
+      for Default_Switches ("Ada") use
+        ("-gnat2012", "-O2", "-ffunction-sections", "-fdata-sections") & Extra;
+   end Compiler;
+
+   package Prove is
+      for Proof_Switches ("Ada") use ("--level=2", "-j1");
+   end Prove;
+
+end Shall;
