@@ -1,0 +1,12 @@
+name = "shall_tests"
+description = "Tests for shall"
+version = "0.1.0"
+authors = ["Pure State Labs, Inc."]
+maintainers = ["Pure State Labs, Inc. <info@purestatelabs.com>"]
+maintainers-logins = ["PureStateLabs"]
+licenses = "Apache-2.0 WITH LLVM-exception"
+executables = ["test_shall"]
+project-files = ["tests.gpr"]
+
+[configuration]
+disabled = true
